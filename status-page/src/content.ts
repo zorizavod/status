@@ -9,6 +9,22 @@ export interface Check {
 	note: string;
 }
 
+export interface IncidentNote {
+	id: string;
+	start: number;
+	end: number;
+	text: string;
+}
+
+export const INCIDENT_NOTES: IncidentNote[] = [
+	{
+		id: "2026-11-29-timeweb-cloud",
+		start: Date.parse("2026-11-29T10:00:00Z"),
+		end: Date.parse("2026-11-29T11:30:00Z"),
+		text: "29 ноября, 13:05–13:53 МСК — кратковременная недоступность из-за сбоя на стороне хостинг-провайдера Timeweb Cloud (сервис и данные Золотенкова не пострадали).",
+	},
+];
+
 export const CHECKS: Check[] = [
 	{
 		slug: "mrp",

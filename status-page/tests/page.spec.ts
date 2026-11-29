@@ -147,3 +147,33 @@ test("phone 360 and 390: no horizontal scroll, touch and keyboard tooltip within
 		await expect(hint).toHaveCount(0);
 	}
 });
+test("past incident note explains the 29 November Timeweb Cloud outage", async ({
+	page,
+}) => {
+	const outageStart = Date.parse("2026-11-29T10:40:00Z");
+	const outageEnd = Date.parse("2026-11-29T10:55:00Z");
+	const mrpOutage = {
+		start: Date.parse("2026-11-01T00:00:00Z"),
+		observedUntil: Date.parse("2026-11-29T12:00:00Z"),
+		status: "up",
+		events: [
+			{ at: Date.parse("2026-11-01T00:00:00Z"), status: "up" },
+			{ at: outageStart, status: "down" },
+			{ at: outageEnd, status: "up" },
+		],
+	};
+	await page.route("**/data.json", (route) =>
+		route.fulfill({
+			json: { ...fixture, checks: { ...fixture.checks, mrp: mrpOutage } },
+		}),
+	);
+	await page.goto("/");
+	await expect(
+		page.getByRole("heading", { name: "Прошлые сбои" }),
+	).toBeVisible();
+	await expect(
+		page.locator('[data-incident-note="2026-11-29-timeweb-cloud"]'),
+	).toContainText(
+		"29 ноября, 13:05–13:53 МСК — кратковременная недоступность из-за сбоя на стороне хостинг-провайдера Timeweb Cloud (сервис и данные Золотенкова не пострадали).",
+	);
+});

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { StatusData } from "./App";
-import { BRAND, CHECKS, type Check, INK } from "./content";
+import { BRAND, CHECKS, type Check, INCIDENT_NOTES, INK } from "./content";
 import { historyFor, incidentsFor, slotLabel } from "./history.mjs";
 export const statusColor = (status: string) =>
 	status === "up"
@@ -147,6 +147,11 @@ export function Incidents({ checks }: { checks: StatusData["checks"] }) {
 	const incidents = incidentsFor(checks);
 	const active = incidents.filter((incident) => incident.ongoing);
 	const past = incidents.filter((incident) => !incident.ongoing);
+	const pastNotes = INCIDENT_NOTES.filter((note) =>
+		past.some(
+			(incident) => incident.start <= note.end && incident.end >= note.start,
+		),
+	);
 	function list(items) {
 		return (
 			<ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
@@ -175,6 +180,15 @@ export function Incidents({ checks }: { checks: StatusData["checks"] }) {
 			{past.length > 0 && (
 				<section className="pt-14">
 					<h2 className="text-xl font-bold">Прошлые сбои</h2>
+					{pastNotes.map((note) => (
+						<p
+							key={note.id}
+							data-incident-note={note.id}
+							className="mt-4 rounded-xl border border-slate-200 bg-[#FAFAF7] px-5 py-4 text-sm leading-relaxed text-slate-700"
+						>
+							{note.text}
+						</p>
+					))}
 					{list(past)}
 				</section>
 			)}
