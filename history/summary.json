@@ -4,17 +4,17 @@
     "url": "https://mrp.zolotenkov.ru/",
     "icon": "https://status.zolotenkov.ru/icon-mrp.svg",
     "slug": "mrp",
-    "status": "down",
+    "status": "up",
     "uptime": "99.99%",
-    "uptimeDay": "99.04%",
+    "uptimeDay": "99.00%",
     "uptimeWeek": "99.86%",
     "uptimeMonth": "99.97%",
     "uptimeYear": "99.99%",
-    "time": 805,
-    "timeDay": 630,
-    "timeWeek": 769,
+    "time": 806,
+    "timeDay": 689,
+    "timeWeek": 774,
     "timeMonth": 818,
-    "timeYear": 805,
+    "timeYear": 806,
     "dailyMinutesDown": {
       "2026-11-29": 14
     }
@@ -24,19 +24,19 @@
     "url": "https://mrp.zolotenkov.ru/api/health",
     "icon": "https://status.zolotenkov.ru/icon-api.svg",
     "slug": "api",
-    "status": "down",
+    "status": "up",
     "uptime": "99.99%",
-    "uptimeDay": "99.38%",
+    "uptimeDay": "99.34%",
     "uptimeWeek": "99.91%",
     "uptimeMonth": "99.98%",
     "uptimeYear": "99.99%",
     "time": 736,
-    "timeDay": 637,
-    "timeWeek": 742,
-    "timeMonth": 742,
+    "timeDay": 607,
+    "timeWeek": 731,
+    "timeMonth": 740,
     "timeYear": 736,
     "dailyMinutesDown": {
-      "2026-11-29": 9
+      "2026-11-29": 10
     }
   },
   {
@@ -44,19 +44,19 @@
     "url": "https://mrp.zolotenkov.ru/api/health",
     "icon": "https://status.zolotenkov.ru/icon-database.svg",
     "slug": "database",
-    "status": "down",
+    "status": "up",
     "uptime": "100.00%",
-    "uptimeDay": "99.71%",
-    "uptimeWeek": "99.96%",
+    "uptimeDay": "99.67%",
+    "uptimeWeek": "99.95%",
     "uptimeMonth": "99.99%",
     "uptimeYear": "100.00%",
     "time": 724,
-    "timeDay": 577,
-    "timeWeek": 780,
+    "timeDay": 625,
+    "timeWeek": 779,
     "timeMonth": 734,
     "timeYear": 724,
     "dailyMinutesDown": {
-      "2026-11-29": 4
+      "2026-11-29": 5
     }
   },
   {
@@ -64,19 +64,19 @@
     "url": "https://zolotenkov.ru/",
     "icon": "https://status.zolotenkov.ru/icon-website.svg",
     "slug": "website",
-    "status": "degraded",
+    "status": "up",
     "uptime": "100.00%",
-    "uptimeDay": "99.98%",
-    "uptimeWeek": "100.00%",
+    "uptimeDay": "99.94%",
+    "uptimeWeek": "99.99%",
     "uptimeMonth": "100.00%",
     "uptimeYear": "100.00%",
-    "time": 1429,
-    "timeDay": 2305,
-    "timeWeek": 1601,
+    "time": 1430,
+    "timeDay": 2139,
+    "timeWeek": 1595,
     "timeMonth": 1489,
-    "timeYear": 1429,
+    "timeYear": 1430,
     "dailyMinutesDown": {
-      "2026-11-29": 0
+      "2026-11-29": 1
     }
   },
   {
