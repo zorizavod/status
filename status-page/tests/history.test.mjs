@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseHistory } from "../scripts/history-parser.mjs";
+import { parseHistory, parseObservedAt } from "../scripts/history-parser.mjs";
+import {
+	findVerifiedCheckTimestamp,
+	resolveLatestObservedUntil,
+} from "../scripts/resolve-observed-until.mjs";
 import {
 	DAY,
 	dayLabel,
@@ -128,4 +132,83 @@ test("validation accepts actual monitored set and rejects unordered timeline in 
 			}),
 		/InvalidStatusEvent/,
 	);
+});
+
+test("parseHistory extends observedUntil when verified Uptime CI timestamp is newer", () => {
+	const patches = "\x1e\n+status: up\n+lastUpdated: 2026-10-30T21:00:01Z\n";
+	const snapshot =
+		"startTime: 2026-10-30T21:00:00Z\nstatus: up\nlastUpdated: 2026-10-30T22:00:00Z";
+	const newer = parseObservedAt("2026-10-31T04:00:00Z");
+	const older = parseObservedAt("2026-10-30T21:30:00Z");
+	assert.equal(parseHistory(patches, snapshot, newer).observedUntil, newer);
+	assert.equal(
+		parseHistory(patches, snapshot, older).observedUntil,
+		Date.parse("2026-10-30T22:00:00Z"),
+	);
+	assert.equal(parseObservedAt("not-a-date"), undefined);
+	assert.equal(parseObservedAt(""), undefined);
+});
+
+test("resolveLatestObservedUntil skips runs where preflight skipped Upptime check", async () => {
+	assert.equal(
+		findVerifiedCheckTimestamp([
+			{
+				steps: [
+					{
+						name: "Check endpoint status",
+						conclusion: "skipped",
+						completed_at: "2026-12-01T22:23:57Z",
+					},
+				],
+			},
+		]),
+		null,
+	);
+	const responses = new Map([
+		[
+			"https://api.github.com/repos/zorizavod/status/actions/workflows/uptime.yml/runs?status=success&per_page=10",
+			{ workflow_runs: [{ id: 102 }, { id: 101 }] },
+		],
+		[
+			"https://api.github.com/repos/zorizavod/status/actions/runs/102/jobs",
+			{
+				jobs: [
+					{
+						steps: [
+							{
+								name: "Check endpoint status",
+								conclusion: "skipped",
+								completed_at: "2026-12-01T22:40:00Z",
+							},
+						],
+					},
+				],
+			},
+		],
+		[
+			"https://api.github.com/repos/zorizavod/status/actions/runs/101/jobs",
+			{
+				jobs: [
+					{
+						steps: [
+							{
+								name: "Check endpoint status",
+								conclusion: "success",
+								completed_at: "2026-12-01T22:23:57Z",
+							},
+						],
+					},
+				],
+			},
+		],
+	]);
+	const result = await resolveLatestObservedUntil({
+		repo: "zorizavod/status",
+		token: "test-token",
+		fetchImpl: async (url) => ({
+			ok: responses.has(url),
+			json: async () => responses.get(url),
+		}),
+	});
+	assert.equal(result, "2026-12-01T22:23:57Z");
 });

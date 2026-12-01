@@ -7,10 +7,19 @@ export function parseSnapshot(text) {
 	}
 	return result;
 }
-export function parseHistory(patches, snapshot) {
+export function parseObservedAt(raw) {
+	if (typeof raw !== "string" || !raw.trim()) return undefined;
+	const parsed = Date.parse(raw.trim());
+	return Number.isFinite(parsed) ? parsed : undefined;
+}
+export function parseHistory(patches, snapshot, observedAt) {
 	const current = parseSnapshot(snapshot);
 	const start = Date.parse(current.startTime);
-	const observedUntil = Date.parse(current.lastUpdated);
+	const snapshotObservedUntil = Date.parse(current.lastUpdated);
+	const observedUntil =
+		Number.isFinite(observedAt) && observedAt > snapshotObservedUntil
+			? observedAt
+			: snapshotObservedUntil;
 	const events = [];
 	let state;
 	for (const patch of patches.split("\x1e")) {

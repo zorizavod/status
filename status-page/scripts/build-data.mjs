@@ -2,9 +2,10 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { validateData } from "../src/history.mjs";
-import { parseHistory } from "./history-parser.mjs";
+import { parseHistory, parseObservedAt } from "./history-parser.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
+const observedAt = parseObservedAt(process.env.STATUS_OBSERVED_UNTIL);
 const slugs = [
 	"mrp",
 	"api",
@@ -48,7 +49,7 @@ try {
 			],
 			{ cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
 		);
-		checks[slug] = parseHistory(patches, snapshot);
+		checks[slug] = parseHistory(patches, snapshot, observedAt);
 	}
 	const revision = execFileSync("git", ["rev-parse", "HEAD"], {
 		cwd: root,
@@ -65,7 +66,7 @@ try {
 		JSON.stringify(data),
 	);
 	console.log(
-		`Public history: ${Object.keys(checks).length} checks, revision ${revision}`,
+		`Public history: ${Object.keys(checks).length} checks, revision ${revision}${observedAt ? `, observedUntil>=${new Date(observedAt).toISOString()}` : ""}`,
 	);
 } catch (error) {
 	console.error("Public history generation failed:", error.name);
