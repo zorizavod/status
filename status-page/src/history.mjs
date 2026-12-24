@@ -185,27 +185,29 @@ export function validateData(data) {
 	for (const slug of ["mrp", "api", "database", "website", "docs"]) {
 		if (!data.checks[slug]) throw new Error("MissingStatusCheck");
 	}
-	const states = ["up", "down", "degraded"];
-	for (const check of Object.values(data.checks)) {
-		if (
-			!states.includes(check.status) ||
-			!Number.isFinite(check.start) ||
-			!Number.isFinite(check.observedUntil) ||
-			!Array.isArray(check.events) ||
-			!check.events.length
-		)
-			throw new Error("InvalidStatusCheck");
-		let previous = check.start - 1;
-		for (const event of check.events) {
-			if (
-				!Number.isFinite(event.at) ||
-				event.at <= previous ||
-				event.at > check.observedUntil ||
-				!states.includes(event.status)
-			)
-				throw new Error("InvalidStatusEvent");
-			previous = event.at;
-		}
-	}
+	for (const check of Object.values(data.checks)) validateCheck(check);
 	return data;
+}
+export function validateCheck(check) {
+	const states = ["up", "down", "degraded"];
+	if (
+		!states.includes(check.status) ||
+		!Number.isFinite(check.start) ||
+		!Number.isFinite(check.observedUntil) ||
+		!Array.isArray(check.events) ||
+		!check.events.length
+	)
+		throw new Error("InvalidStatusCheck");
+	let previous = check.start - 1;
+	for (const event of check.events) {
+		if (
+			!Number.isFinite(event.at) ||
+			event.at <= previous ||
+			event.at > check.observedUntil ||
+			!states.includes(event.status)
+		)
+			throw new Error("InvalidStatusEvent");
+		previous = event.at;
+	}
+	return check;
 }
