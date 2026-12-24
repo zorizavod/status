@@ -54,7 +54,23 @@ test("Пропуск не скрывает подтвержденный сбой
 	);
 	assert.equal(result.services[0].percent, "—");
 	assert.equal(result.services[0].slots.at(-1).status, "unknown");
-	assert.equal(result.alerts.length, 2);
+	for (const search of [
+		"",
+		"?service=other",
+		"?service=developer&service=external-api",
+		"?service=developer&service=developer",
+		"?service=developer&extra=x",
+		"?service=docs",
+		"?service=constructor",
+	]) {
+		assert.deepEqual(overview(checks, now, search).alerts, []);
+	}
+	assert.deepEqual(overview(checks, now, "?service=developer").alerts, [
+		"Портал разработчика не открывается",
+	]);
+	assert.deepEqual(overview(checks, now, "?service=external-api").alerts, [
+		"Нет связи с внешними программами",
+	]);
 	assert.equal(
 		overview({ ...checks, api: { ...ok, observedUntil: now - HOUR } }, now)
 			.services[0].status,

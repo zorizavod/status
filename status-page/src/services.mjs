@@ -123,7 +123,9 @@ export function month(records, now) {
 			}).format((100 * up) / (30 * DAY))} %`;
 	return { slots, percent, missing };
 }
-export function overview(checks, now) {
+export function overview(checks, now, search = "") {
+	const params = new URLSearchParams(search);
+	const requested = params.size === 1 ? params.get("service") : null;
 	const program = [checks.mrp, checks.api, checks.database];
 	if ("read" in checks || "write" in checks)
 		program.push(checks.read, checks.write);
@@ -151,7 +153,9 @@ export function overview(checks, now) {
 			},
 		],
 		alerts: Object.entries(notices)
-			.filter(([key]) => current(checks[key], now) === "down")
+			.filter(
+				([key]) => key === requested && current(checks[key], now) === "down",
+			)
 			.map(([, text]) => text),
 	};
 }

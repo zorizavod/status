@@ -8,7 +8,7 @@ export function StatusHistory({
 	checks: Record<string, unknown>;
 	now: number;
 }) {
-	const { services, alerts } = overview(checks, now);
+	const { services, alerts } = overview(checks, now, window.location.search);
 	return (
 		<>
 			<div
