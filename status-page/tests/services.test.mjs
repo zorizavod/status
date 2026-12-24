@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DAY, HOUR } from "../src/history.mjs";
-import { month, overview, publicChecks } from "../src/services.mjs";
+import {
+	mergeChecks,
+	month,
+	overview,
+	publicChecks,
+} from "../src/services.mjs";
 
 const now = 31 * DAY;
 const ok = {
@@ -73,4 +78,13 @@ test("Повреждение одного источника не скрывае
 		overview(checks, now).services.map((s) => s.status),
 		["unknown", "up"],
 	);
+});
+
+test("Только актуальный замер снимает подтвержденный сбой", () => {
+	const docs = { observedUntil: 10, status: "down" };
+	const older = { observedUntil: 9, status: "up" };
+	const fresh = { observedUntil: 11, status: "up" };
+	assert.deepEqual(mergeChecks({ docs }, {}), { docs });
+	assert.deepEqual(mergeChecks({ docs }, { docs: older }), { docs });
+	assert.deepEqual(mergeChecks({ docs }, { docs: fresh }), { docs: fresh });
 });

@@ -85,3 +85,70 @@ for (const width of [360, 390, 1280, 1440]) {
 		).toHaveAttribute("href", "https://t.me/zolotenkova_mrp");
 	});
 }
+
+for (const width of [390, 1440]) {
+	test(`Восстановление без перезагрузки при ${width}`, async ({ page }) => {
+		await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+		const now = Date.now();
+		const minute = 60000;
+		await page.clock.install({ time: now - minute });
+		await page.clock.pauseAt(now);
+		const start = now - 40 * 86400000;
+		const ok = {
+			start,
+			observedUntil: now,
+			status: "up",
+			events: [{ at: start, status: "up" }],
+		};
+		const down = {
+			...ok,
+			status: "down",
+			events: [...ok.events, { at: now - minute, status: "down" }],
+		};
+		let recovered = false;
+		let failed = false;
+		await page.route("**/data.json", (route) => {
+			if (failed) return route.fulfill({ status: 503 });
+			const generatedAt = recovered ? now + 16 * minute : now;
+			const healthy = { ...ok, observedUntil: generatedAt };
+			const auxiliary = recovered
+				? {
+						...healthy,
+						events: [...down.events, { at: generatedAt, status: "up" }],
+					}
+				: down;
+			return route.fulfill({
+				json: {
+					version: 1,
+					generatedAt,
+					checks: {
+						mrp: healthy,
+						api: healthy,
+						database: healthy,
+						website: healthy,
+						docs: auxiliary,
+						developer: auxiliary,
+						"external-api": auxiliary,
+					},
+				},
+			});
+		});
+		await page.goto("/");
+		const alerts = page.getByRole("alert");
+		await expect(alerts).toHaveCount(3);
+		failed = true;
+		const failure = page.waitForResponse((r) => r.status() === 503, {
+			timeout: 3000,
+		});
+		await page.clock.fastForward(15 * minute + 1000);
+		await failure;
+		await expect(page.getByText("Нет свежих данных")).toHaveCount(2);
+		await expect(alerts).toHaveCount(3);
+		failed = false;
+		recovered = true;
+		await page.clock.fastForward(minute);
+		await expect(alerts).toHaveCount(0);
+		await expect(page.getByText("Можно работать")).toBeVisible();
+		await expect(page.locator(".card").last()).toContainText("Открывается");
+	});
+}

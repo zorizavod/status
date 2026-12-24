@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { FOOTER_LINKS, HEADER_LINKS, INK, SITE_FONT } from "./content";
 import { StatusHistory } from "./StatusHistory";
-import { publicChecks } from "./services.mjs";
+import { mergeChecks, publicChecks } from "./services.mjs";
 export default function App() {
 	const [checks, setChecks] = useState({});
 	const [now, setNow] = useState(Date.now);
 	const [loading, setLoading] = useState(true);
 	useEffect(() => {
-		const controller = new AbortController();
+		let request: AbortController | undefined;
 		async function load() {
+			setNow(Date.now());
+			request?.abort();
+			const controller = new AbortController();
+			request = controller;
 			try {
 				const response = await fetch("/data.json", {
 					signal: controller.signal,
@@ -16,17 +20,24 @@ export default function App() {
 				});
 				if (!response.ok) throw new Error("StatusFetchFailed");
 				const data = publicChecks(await response.json());
-				if (!controller.signal.aborted) setChecks(data);
+				if (!controller.signal.aborted) {
+					setChecks((previous) => mergeChecks(previous, data));
+				}
 			} catch {
-				if (!controller.signal.aborted) setChecks({});
+				return;
 			} finally {
 				if (!controller.signal.aborted) setLoading(false);
 			}
 		}
 		void load();
-		const timer = setInterval(() => setNow(Date.now()), 60000);
+		const timer = setInterval(load, 60000);
+		function resume() {
+			if (document.visibilityState === "visible") void load();
+		}
+		document.addEventListener("visibilitychange", resume);
 		return () => {
-			controller.abort();
+			document.removeEventListener("visibilitychange", resume);
+			request?.abort();
 			clearInterval(timer);
 		};
 	}, []);

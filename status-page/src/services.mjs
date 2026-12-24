@@ -31,6 +31,21 @@ export function publicChecks(data) {
 	return checks;
 }
 
+export function mergeChecks(previous, incoming) {
+	const next = { ...incoming };
+	for (const [key, record] of Object.entries(previous)) {
+		const update = incoming[key];
+		if (
+			update
+				? update.observedUntil < record.observedUntil
+				: record.status === "down"
+		) {
+			next[key] = record;
+		}
+	}
+	return next;
+}
+
 function current(record, now) {
 	if (!record || record.observedUntil > now + freshness) return "unknown";
 	return record.status === "up" && now - record.observedUntil > freshness
