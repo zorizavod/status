@@ -121,19 +121,19 @@
     "url": "https://mrp.zolotenkov.ru/api/external/v1/mcp",
     "icon": "https://icons.duckduckgo.com/ip3/mrp.zolotenkov.ru.ico",
     "slug": "external-api",
-    "status": "down",
+    "status": "up",
     "uptime": "100.00%",
-    "uptimeDay": "99.97%",
-    "uptimeWeek": "100.00%",
+    "uptimeDay": "99.94%",
+    "uptimeWeek": "99.99%",
     "uptimeMonth": "100.00%",
     "uptimeYear": "100.00%",
     "time": 654,
-    "timeDay": 648,
+    "timeDay": 647,
     "timeWeek": 644,
     "timeMonth": 646,
     "timeYear": 654,
     "dailyMinutesDown": {
-      "2027-01-01": 0
+      "2027-01-01": 1
     }
   }
 ]
